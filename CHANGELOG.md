@@ -1,3 +1,8 @@
+## 2.0.0
+
+- **BREAKING**: Migrates from `package:flutter/material.dart` and `package:flutter/cupertino.dart` to standalone `package:material_ui` and `package:cupertino_ui` packages.
+  If your app has not migrated yet, see [Using migrated dependencies in an unmigrated app](https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui#using-migrated-dependencies-in-an-unmigrated-app).
+
 ## 1.2.0
 
 - replaced `decoration` parameter with `decorationBuilder`.
