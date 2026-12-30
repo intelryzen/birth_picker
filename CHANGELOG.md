@@ -2,6 +2,9 @@
 
 - **BREAKING**: Migrates from `package:flutter/material.dart` and `package:flutter/cupertino.dart` to standalone `package:material_ui` and `package:cupertino_ui` packages.
   If your app has not migrated yet, see [Using migrated dependencies in an unmigrated app](https://docs.flutter.dev/release/breaking-changes/material-ui-and-cupertino-ui#using-migrated-dependencies-in-an-unmigrated-app).
+- **BREAKING**: Bumped minimum SDK requirements to Dart `^3.12.0` and Flutter `>=3.47.0` (minimum iOS deployment target is now 15.0).
+- Fixed an issue where `locale` was applied only to the input fields while platform date pickers (`showDatePicker` and `CupertinoDatePicker`) remained in English ([#3](https://github.com/intelryzen/birth_picker/issues/3)).
+- Added dynamic locale synchronization when `BirthPicker.locale` or the ancestor `Localizations` changes at runtime.
 
 ## 1.2.0
 
