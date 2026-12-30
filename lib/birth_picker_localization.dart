@@ -23,6 +23,11 @@ abstract class BirthPickerLocalization {
   };
 
   static List<String> getDateLabels(String locale) {
-    return _dateLabels[locale.split("_").first] ?? _dateLabels["en"]!;
+    final languageCode = locale
+        .trim()
+        .split(RegExp(r'[_-]'))
+        .first
+        .toLowerCase();
+    return _dateLabels[languageCode] ?? _dateLabels["en"]!;
   }
 }

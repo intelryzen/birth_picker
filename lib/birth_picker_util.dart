@@ -1,3 +1,5 @@
+import 'dart:ui';
+
 import 'package:birth_picker/birth_picker_localization.dart';
 import 'package:intl/intl.dart';
 
@@ -92,5 +94,62 @@ abstract class BirthPickerUtil {
   static Map<String, String> getLocalizedDateLabels(String locale) {
     List<String> labels = BirthPickerLocalization.getDateLabels(locale);
     return {'year': labels[0], 'month': labels[1], 'day': labels[2]};
+  }
+
+  static Locale parseLocale(String rawLocale) {
+    final trimmed = rawLocale.trim();
+    if (trimmed.isEmpty || trimmed == 'C' || trimmed == 'POSIX') {
+      return const Locale('en', 'US');
+    }
+
+    final parts = trimmed
+        .split(RegExp(r'[_-]'))
+        .where((part) => part.isNotEmpty)
+        .toList();
+    if (parts.isEmpty) {
+      return const Locale('en', 'US');
+    }
+
+    final languageCode = parts.first.toLowerCase();
+    Locale locale = Locale(languageCode);
+
+    if (parts.length == 2) {
+      final second = parts[1];
+      if (second.length == 4) {
+        final scriptCode =
+            '${second[0].toUpperCase()}${second.substring(1).toLowerCase()}';
+        locale = Locale.fromSubtags(
+          languageCode: languageCode,
+          scriptCode: scriptCode,
+        );
+      } else if (second.length == 2 || second.length == 3) {
+        locale = Locale.fromSubtags(
+          languageCode: languageCode,
+          countryCode: second.toUpperCase(),
+        );
+      }
+    } else if (parts.length >= 3) {
+      final second = parts[1];
+      final third = parts[2];
+      if (second.length == 4 && (third.length == 2 || third.length == 3)) {
+        final scriptCode =
+            '${second[0].toUpperCase()}${second.substring(1).toLowerCase()}';
+        locale = Locale.fromSubtags(
+          languageCode: languageCode,
+          scriptCode: scriptCode,
+          countryCode: third.toUpperCase(),
+        );
+      } else if (second.length == 2 || second.length == 3) {
+        locale = Locale.fromSubtags(
+          languageCode: languageCode,
+          countryCode: second.toUpperCase(),
+        );
+      }
+    }
+
+    if (Intl.canonicalizedLocale(locale.toString()) != locale.toString()) {
+      return Locale(languageCode);
+    }
+    return locale;
   }
 }

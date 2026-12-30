@@ -52,6 +52,11 @@ void main() async {
 }
 ```
 
+### Localization
+`BirthPicker` localizes **both** the inline input fields and the platform calendar popup (`showDatePicker` / `CupertinoDatePicker`):
+- Pass `locale` directly (e.g., `BirthPicker(locale: 'ru_RU')` or `'ko_KR'`) to force a specific locale on an individual widget.
+- When `locale` is omitted, `BirthPicker` follows your app's `Localizations` locale (when `GlobalMaterialLocalizations.delegates` / `GlobalCupertinoLocalizations.delegates` and `supportedLocales` are configured on `MaterialApp` / `CupertinoApp`), or falls back to the device's system locale automatically.
+
 ## Props
 | **Props**         | **Types**                          | **Default**           | **Description**                                                                                                                                 |
 |-------------------|-----------------------------------|-----------------------|-------------------------------------------------------------------------------------------------------------------------------------------------|

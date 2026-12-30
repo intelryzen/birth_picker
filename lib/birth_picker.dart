@@ -81,6 +81,8 @@ class _BirthPickerState extends State<BirthPicker> {
   late Map<String, String> labels;
   late List<String> dateSeparator;
   late List<String> fieldOrder;
+  late Locale _effectiveLocale;
+  String? _effectiveLocaleString;
 
   final Map<String, TextEditingController> controllers = {
     'year': TextEditingController(),
@@ -102,20 +104,77 @@ class _BirthPickerState extends State<BirthPicker> {
   @override
   void initState() {
     super.initState();
-    _initializePickerSettings();
     _addFocusListeners();
     _addControllerListeners();
     if (widget.initialDate != null) {
-      _setSelectedDate(widget.initialDate!);
+      _applySelectedDate(widget.initialDate!);
     }
   }
 
-  void _initializePickerSettings() {
-    final locale = widget.locale ??
-        WidgetsBinding.instance.platformDispatcher.locale.toString();
-    labels = BirthPickerUtil.getLocalizedDateLabels(locale);
-    dateSeparator = BirthPickerUtil.getDateSeparator(locale);
-    fieldOrder = BirthPickerUtil.getDateOrder(locale);
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    _syncLocaleSettings();
+  }
+
+  @override
+  void didUpdateWidget(covariant BirthPicker oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.locale != widget.locale) {
+      _syncLocaleSettings();
+    }
+  }
+
+  (String, Locale) _resolveLocale(BuildContext context) {
+    final explicitLocale = widget.locale?.trim();
+    if (explicitLocale != null && explicitLocale.isNotEmpty) {
+      return (explicitLocale, BirthPickerUtil.parseLocale(explicitLocale));
+    }
+
+    final materialLocalizations = Localizations.of<MaterialLocalizations>(
+      context,
+      MaterialLocalizations,
+    );
+    final cupertinoLocalizations = Localizations.of<CupertinoLocalizations>(
+      context,
+      CupertinoLocalizations,
+    );
+    final hasAppLocalization =
+        (materialLocalizations != null &&
+            materialLocalizations is! DefaultMaterialLocalizations) ||
+        (cupertinoLocalizations != null &&
+            cupertinoLocalizations is! DefaultCupertinoLocalizations);
+
+    if (hasAppLocalization) {
+      final contextLocale = Localizations.maybeLocaleOf(context);
+      if (contextLocale != null) {
+        final localeString = contextLocale.toString();
+        return (localeString, BirthPickerUtil.parseLocale(localeString));
+      }
+    }
+
+    final platformLocaleString = WidgetsBinding
+        .instance
+        .platformDispatcher
+        .locale
+        .toString();
+    return (
+      platformLocaleString,
+      BirthPickerUtil.parseLocale(platformLocaleString),
+    );
+  }
+
+  void _syncLocaleSettings() {
+    final (localeString, parsedLocale) = _resolveLocale(context);
+    if (_effectiveLocaleString == localeString &&
+        _effectiveLocale == parsedLocale) {
+      return;
+    }
+    _effectiveLocaleString = localeString;
+    _effectiveLocale = parsedLocale;
+    labels = BirthPickerUtil.getLocalizedDateLabels(localeString);
+    dateSeparator = BirthPickerUtil.getDateSeparator(localeString);
+    fieldOrder = BirthPickerUtil.getDateOrder(localeString);
   }
 
   void _addFocusListeners() {
@@ -128,7 +187,9 @@ class _BirthPickerState extends State<BirthPicker> {
         if (!entry.value.hasFocus && text.isNotEmpty) {
           final maxLength = (fieldType == 'year') ? 4 : 2;
           var (correctedValue, _) = BirthPickerUtil.checkDateFormat(
-              fieldType, text.padLeft(maxLength, "0"));
+            fieldType,
+            text.padLeft(maxLength, "0"),
+          );
           fieldTexts[fieldType] = correctedValue;
           controllers[fieldType]!.text = correctedValue;
         }
@@ -144,11 +205,10 @@ class _BirthPickerState extends State<BirthPicker> {
         // Keep the cursor always at the end of the text
         if (controller.selection ==
             TextSelection.fromPosition(
-                TextPosition(offset: controller.text.length - 1))) {
+              TextPosition(offset: controller.text.length - 1),
+            )) {
           controller.selection = TextSelection.fromPosition(
-            TextPosition(
-              offset: controller.text.length,
-            ),
+            TextPosition(offset: controller.text.length),
           );
         }
 
@@ -193,8 +253,10 @@ class _BirthPickerState extends State<BirthPicker> {
   void _handleKeyEvent(KeyEvent event) {
     // Get the currently focused field.
     final focusedField = focusNodes.entries
-        .firstWhere((entry) => entry.value.hasFocus,
-            orElse: () => MapEntry('', FocusNode()))
+        .firstWhere(
+          (entry) => entry.value.hasFocus,
+          orElse: () => MapEntry('', FocusNode()),
+        )
         .key;
 
     if (focusedField.isEmpty) return;
@@ -227,14 +289,17 @@ class _BirthPickerState extends State<BirthPicker> {
             child: Row(
               children: [
                 Container(
-                  padding: widget.focusPadding ??
+                  padding:
+                      widget.focusPadding ??
                       const EdgeInsets.symmetric(horizontal: 2, vertical: 2),
                   decoration: BoxDecoration(
                     color: focusNode.hasFocus
                         ? widget.focusColor ??
-                            (Theme.of(context).brightness == Brightness.dark
-                                ? const Color(0xff2176FF).withValues(alpha: 0.7)
-                                : const Color(0xffb4d7ff))
+                              (Theme.of(context).brightness == Brightness.dark
+                                  ? const Color(
+                                      0xff2176FF,
+                                    ).withValues(alpha: 0.7)
+                                  : const Color(0xffb4d7ff))
                         : null,
                   ),
                   child: Text(
@@ -242,10 +307,7 @@ class _BirthPickerState extends State<BirthPicker> {
                     style: defaultTextStyle,
                   ),
                 ),
-                Text(
-                  dateSeparator[order],
-                  style: defaultTextStyle,
-                ),
+                Text(dateSeparator[order], style: defaultTextStyle),
               ],
             ),
           ),
@@ -319,21 +381,19 @@ class _BirthPickerState extends State<BirthPicker> {
             }
           },
           child: Container(
-            decoration: widget.decorationBuilder?.call(isFocused) ??
+            decoration:
+                widget.decorationBuilder?.call(isFocused) ??
                 BoxDecoration(
                   border: Border.all(
-                      color: Theme.of(context).brightness == Brightness.dark
-                          ? const Color(0xFF777777)
-                          : const Color(0xFFDFDFDF)),
+                    color: Theme.of(context).brightness == Brightness.dark
+                        ? const Color(0xFF777777)
+                        : const Color(0xFFDFDFDF),
+                  ),
                   borderRadius: BorderRadius.circular(8),
                 ),
-            padding: widget.padding ??
-                const EdgeInsets.only(
-                  top: 2,
-                  bottom: 2,
-                  left: 18,
-                  right: 3,
-                ),
+            padding:
+                widget.padding ??
+                const EdgeInsets.only(top: 2, bottom: 2, left: 18, right: 3),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
@@ -353,8 +413,9 @@ class _BirthPickerState extends State<BirthPicker> {
                     await Future.delayed(Duration.zero);
 
                     if (context.mounted) {
-                      DateTime? selectedDate =
-                          await _showPlatformDatePicker(context);
+                      DateTime? selectedDate = await _showPlatformDatePicker(
+                        context,
+                      );
                       if (selectedDate != null) {
                         _setSelectedDate(selectedDate);
                       }
@@ -391,6 +452,10 @@ class _BirthPickerState extends State<BirthPicker> {
 
     try {
       if (defaultTargetPlatform == TargetPlatform.iOS) {
+        final pickerLocale =
+            GlobalCupertinoLocalizations.delegate.isSupported(_effectiveLocale)
+            ? _effectiveLocale
+            : const Locale('en', 'US');
         await _showDialog(
           CupertinoDatePicker(
             mode: CupertinoDatePickerMode.date,
@@ -401,13 +466,35 @@ class _BirthPickerState extends State<BirthPicker> {
               _setSelectedDate(date);
             },
           ),
+          locale: pickerLocale,
         );
       } else {
+        final pickerLocale =
+            GlobalMaterialLocalizations.delegate.isSupported(_effectiveLocale)
+            ? _effectiveLocale
+            : const Locale('en', 'US');
+        final hasGlobalMaterial =
+            Localizations.of<MaterialLocalizations>(
+                  context,
+                  MaterialLocalizations,
+                )
+                is GlobalMaterialLocalizations;
         return await showDatePicker(
           context: context,
           initialDate: initialDate,
           firstDate: firstDate,
           lastDate: lastDate,
+          locale: hasGlobalMaterial ? pickerLocale : null,
+          builder: hasGlobalMaterial
+              ? null
+              : (BuildContext dialogContext, Widget? child) {
+                  return Localizations.override(
+                    context: dialogContext,
+                    locale: pickerLocale,
+                    delegates: GlobalMaterialLocalizations.delegates,
+                    child: child,
+                  );
+                },
         );
       }
     } finally {
@@ -420,31 +507,41 @@ class _BirthPickerState extends State<BirthPicker> {
     return null;
   }
 
-  Future<void> _showDialog(Widget child) async {
+  Future<void> _showDialog(Widget child, {required Locale locale}) async {
     await showCupertinoModalPopup<void>(
       context: context,
-      builder: (BuildContext context) => Container(
-        height: 216,
-        padding: const EdgeInsets.only(top: 6.0),
-        margin: EdgeInsets.only(
-          bottom: MediaQuery.of(context).viewInsets.bottom,
-        ),
-        color: CupertinoColors.systemBackground.resolveFrom(context),
-        child: SafeArea(
-          top: false,
-          child: child,
+      builder: (BuildContext popupContext) => Localizations.override(
+        context: popupContext,
+        locale: locale,
+        delegates: GlobalMaterialLocalizations.delegates,
+        child: Builder(
+          builder: (BuildContext localizedContext) => Container(
+            height: 216,
+            padding: const EdgeInsets.only(top: 6.0),
+            margin: EdgeInsets.only(
+              bottom: MediaQuery.of(localizedContext).viewInsets.bottom,
+            ),
+            color: CupertinoColors.systemBackground.resolveFrom(
+              localizedContext,
+            ),
+            child: SafeArea(top: false, child: child),
+          ),
         ),
       ),
     );
   }
 
-  void _setSelectedDate(DateTime selectedDate) {
+  void _applySelectedDate(DateTime selectedDate) {
     controllers['year']!.text = selectedDate.year.toString().padLeft(4, '0');
     controllers['month']!.text = selectedDate.month.toString().padLeft(2, '0');
     controllers['day']!.text = selectedDate.day.toString().padLeft(2, '0');
     fieldTexts['year'] = controllers['year']!.text;
     fieldTexts['month'] = controllers['month']!.text;
     fieldTexts['day'] = controllers['day']!.text;
+  }
+
+  void _setSelectedDate(DateTime selectedDate) {
+    _applySelectedDate(selectedDate);
     setState(() {});
   }
 
