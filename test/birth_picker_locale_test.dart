@@ -71,9 +71,9 @@ void main() {
           ),
         );
 
-        expect(find.text('Год'), findsOneWidget);
-        expect(find.text('Месяц'), findsOneWidget);
-        expect(find.text('День'), findsOneWidget);
+        expect(find.text('ГГГГ'), findsOneWidget);
+        expect(find.text('ММ'), findsOneWidget);
+        expect(find.text('ДД'), findsOneWidget);
 
         await tester.tap(find.byType(IconButton));
         await tester.pumpAndSettle();
@@ -158,16 +158,16 @@ void main() {
           ),
         );
 
-        expect(find.text('Année'), findsOneWidget);
-        expect(find.text('Mois'), findsOneWidget);
-        expect(find.text('Jour'), findsOneWidget);
+        expect(find.text('AAAA'), findsOneWidget);
+        expect(find.text('MM'), findsOneWidget);
+        expect(find.text('JJ'), findsOneWidget);
 
         appLocale.value = const Locale('de', 'DE');
         await tester.pumpAndSettle();
 
-        expect(find.text('Jahr'), findsOneWidget);
-        expect(find.text('Monat'), findsOneWidget);
-        expect(find.text('Tag'), findsOneWidget);
+        expect(find.text('JJJJ'), findsOneWidget);
+        expect(find.text('MM'), findsOneWidget);
+        expect(find.text('TT'), findsOneWidget);
 
         await tester.tap(find.byType(IconButton));
         await tester.pumpAndSettle();

@@ -58,25 +58,37 @@ void main() async {
 - When `locale` is omitted, `BirthPicker` follows your app's `Localizations` locale (when `GlobalMaterialLocalizations.delegates` / `GlobalCupertinoLocalizations.delegates` and `supportedLocales` are configured on `MaterialApp` / `CupertinoApp`), or falls back to the device's system locale automatically.
 
 ## Props
-| **Props**         | **Types**                          | **Default**           | **Description**                                                                                                                                 |
-|-------------------|-----------------------------------|-----------------------|-------------------------------------------------------------------------------------------------------------------------------------------------|
-| `decoration`      | `BoxDecoration?`                  |                 | Decoration for the widget container (e.g., border, background).                                                                                  |
-| `padding`         | `EdgeInsets?`                     |    | Padding for the entire widget.                                                                                                                  |
-| `focusColor`      | `Color?`                          |                 | Color of the background when the field is focused.                                                                                               |
-| `focusPadding`    | `EdgeInsets?`                     |                 | Padding when the field is focused                                                                                                    |
-| `textStyle`       | `TextStyle?`                      |                 | Text style for the input fields.                                                                                                                 |
-| `locale`          | `String?`                         |  | Locale for date formatting (e.g., "en_US").                                                                                                      |
-| `autofocus`       | `bool`                            | `false`               | Whether the first field should get focus automatically on load.                                                                                  |
-| `icon`            | `Widget?`                         | | User-customized icon to display next to the input fields.                                                                                        |
-| `iconColor`       | `Color?`                          |                 | Color of the icon.                                                                                                                               |
-| `iconSize`        | `double`                          | `20`                  | Size of the icon.                                                                                                                                |
-| `onChanged`       | `void Function(DateTime?)?` | `null`                | Callback function triggered when the date changes. Passes `null` if the dateTime is invalid.                                                    |
+| **Props**           | **Types**                               | **Default** | **Description**                                                                                      |
+|---------------------|-----------------------------------------|-------------|------------------------------------------------------------------------------------------------------|
+| `decorationBuilder` | `BoxDecoration? Function(bool)?`        |             | Builder for the widget container decoration; receives `isFocused`.                                   |
+| `padding`           | `EdgeInsets?`                           |             | Padding for the entire widget.                                                                       |
+| `focusColor`        | `Color?`                                |             | Background color of the active field when focused.                                                   |
+| `focusPadding`      | `EdgeInsets?`                           |             | Padding around each field segment.                                                                   |
+| `textStyle`         | `TextStyle?`                            |             | Text style for entered values and date separators.                                                   |
+| `hintStyle`         | `TextStyle?`                            | `textStyle` | Text style for empty field hints (placeholders).                                                     |
+| `yearHintText`      | `String?`                               |             | Custom hint text for the year field (overrides the localized year label).                            |
+| `monthHintText`     | `String?`                               |             | Custom hint text for the month field (overrides the localized month label).                          |
+| `dayHintText`       | `String?`                               |             | Custom hint text for the day field (overrides the localized day label).                              |
+| `locale`            | `String?`                               |             | Locale for date formatting, field order, hints, and calendar popup (e.g., `"en_US"`, `"ko_KR"`).    |
+| `autofocus`         | `bool`                                  | `false`     | Whether the first field should receive focus automatically on load.                                  |
+| `unfocusOnFinish`   | `bool`                                  | `true`      | Whether to unfocus automatically once the last field is filled.                                      |
+| `icon`              | `Widget?`                               |             | Custom icon displayed next to the input fields.                                                      |
+| `iconColor`         | `Color?`                                |             | Color of the calendar icon button.                                                                   |
+| `iconSize`          | `double`                                | `20`        | Size of the calendar icon button.                                                                    |
+| `initialDate`       | `DateTime?`                             |             | Initial date displayed in the picker fields.                                                         |
+| `minimumDate`       | `DateTime?`                             |             | Minimum selectable date.                                                                             |
+| `maximumDate`       | `DateTime?`                             |             | Maximum selectable date.                                                                             |
+| `onChanged`         | `void Function(DateTime?)?`             | `null`      | Callback triggered when the date changes. Passes `null` if the date is incomplete or out of range.   |
 
 ## Example
 ```dart
 import 'package:birth_picker/birth_picker.dart';
 ...
 BirthPicker(
+  yearHintText: 'YYYY',
+  monthHintText: 'MM',
+  dayHintText: 'DD',
+  hintStyle: const TextStyle(color: Colors.grey),
   onChanged: (dateTime) {
     if (dateTime != null) {
       print('Selected Date: ${dateTime.toIso8601String()}');

@@ -55,29 +55,45 @@ abstract class BirthPickerUtil {
     return (correctedValue, moveNext);
   }
 
+  static String _resolveIntlLocale(String locale) {
+    final normalized = locale.trim().replaceAll('-', '_');
+    final parts = normalized.split('_');
+    if (parts.isNotEmpty && parts.first.toLowerCase() == 'nn') {
+      return parts.length > 1 ? 'nb_${parts.sublist(1).join('_')}' : 'nb';
+    }
+    return normalized;
+  }
+
   static List<String> getDateSeparator(String locale) {
     try {
-      final dateFormat = DateFormat.yMd(locale);
+      final dateFormat = DateFormat.yMd(_resolveIntlLocale(locale));
       final formattedDate = dateFormat.format(DateTime(2000, 1, 1));
       final separator = formattedDate.replaceAll(RegExp(r'[0-9]'), '').trim();
       switch (separator) {
-        case "..":
-          return [".", ".", ""];
-        case "--":
-          return ["-", "-", ""];
-        case ". . .":
-          return [". ", ". ", "."];
-        case "//":
+        case '..':
+          return ['.', '.', ''];
+        case '...':
+          return ['.', '.', '.'];
+        case '. .':
+          return ['. ', '. ', ''];
+        case '. . .':
+          return ['. ', '. ', '.'];
+        case '--':
+          return ['-', '-', ''];
+        case '//':
         default:
-          return ["/", "/", ""];
+          if (separator.startsWith('..')) {
+            return ['.', '.', ''];
+          }
+          return ['/', '/', ''];
       }
     } catch (_) {}
-    return ["/", "/", ""];
+    return ['/', '/', ''];
   }
 
   static List<String> getDateOrder(String locale) {
     try {
-      String? pattern = DateFormat.yMd(locale).pattern;
+      String? pattern = DateFormat.yMd(_resolveIntlLocale(locale)).pattern;
       if (pattern != null) {
         List<MapEntry<String, int>> position = [
           MapEntry('year', pattern.indexOf('y')),

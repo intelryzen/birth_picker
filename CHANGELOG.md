@@ -5,6 +5,8 @@
 - **BREAKING**: Bumped minimum SDK requirements to Dart `^3.12.0` and Flutter `>=3.47.0` (minimum iOS deployment target is now 15.0).
 - Fixed an issue where `locale` was applied only to the input fields while platform date pickers (`showDatePicker` and `CupertinoDatePicker`) remained in English ([#3](https://github.com/intelryzen/birth_picker/issues/3)).
 - Added dynamic locale synchronization when `BirthPicker.locale` or the ancestor `Localizations` changes at runtime.
+- Added `yearHintText`, `monthHintText`, `dayHintText`, and `hintStyle` parameters to customize field placeholders and their styling ([#1](https://github.com/intelryzen/birth_picker/issues/1)).
+- Improved and expanded localized date format placeholders across 60+ locale tags while preserving East Asian (`ko`, `ja`, `zh`) unit labels ([#2](https://github.com/intelryzen/birth_picker/issues/2)).
 
 ## 1.2.0
 

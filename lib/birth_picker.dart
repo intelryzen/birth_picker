@@ -23,6 +23,26 @@ class BirthPicker extends StatefulWidget {
   /// Text style for the input fields
   final TextStyle? textStyle;
 
+  /// The text style for the hint text displayed when a field is empty.
+  ///
+  /// Defaults to [textStyle] when omitted.
+  final TextStyle? hintStyle;
+
+  /// The custom hint text for the year field.
+  ///
+  /// Overrides the localized year label when provided.
+  final String? yearHintText;
+
+  /// The custom hint text for the month field.
+  ///
+  /// Overrides the localized month label when provided.
+  final String? monthHintText;
+
+  /// The custom hint text for the day field.
+  ///
+  /// Overrides the localized day label when provided.
+  final String? dayHintText;
+
   /// Locale for date formatting (e.g., "en_US")
   final String? locale;
 
@@ -62,6 +82,10 @@ class BirthPicker extends StatefulWidget {
     this.focusColor,
     this.focusPadding,
     this.textStyle,
+    this.hintStyle,
+    this.yearHintText,
+    this.monthHintText,
+    this.dayHintText,
     this.locale,
     this.icon,
     this.iconColor,
@@ -123,6 +147,13 @@ class _BirthPickerState extends State<BirthPicker> {
     if (oldWidget.locale != widget.locale) {
       _syncLocaleSettings();
     }
+    if (oldWidget.yearHintText != widget.yearHintText ||
+        oldWidget.monthHintText != widget.monthHintText ||
+        oldWidget.dayHintText != widget.dayHintText) {
+      if (_effectiveLocaleString != null) {
+        _updateLabels(_effectiveLocaleString!);
+      }
+    }
   }
 
   (String, Locale) _resolveLocale(BuildContext context) {
@@ -164,6 +195,17 @@ class _BirthPickerState extends State<BirthPicker> {
     );
   }
 
+  void _updateLabels(String localeString) {
+    final localizedLabels = BirthPickerUtil.getLocalizedDateLabels(
+      localeString,
+    );
+    labels = {
+      'year': widget.yearHintText ?? localizedLabels['year']!,
+      'month': widget.monthHintText ?? localizedLabels['month']!,
+      'day': widget.dayHintText ?? localizedLabels['day']!,
+    };
+  }
+
   void _syncLocaleSettings() {
     final (localeString, parsedLocale) = _resolveLocale(context);
     if (_effectiveLocaleString == localeString &&
@@ -172,7 +214,7 @@ class _BirthPickerState extends State<BirthPicker> {
     }
     _effectiveLocaleString = localeString;
     _effectiveLocale = parsedLocale;
-    labels = BirthPickerUtil.getLocalizedDateLabels(localeString);
+    _updateLabels(localeString);
     dateSeparator = BirthPickerUtil.getDateSeparator(localeString);
     fieldOrder = BirthPickerUtil.getDateOrder(localeString);
   }
@@ -276,7 +318,8 @@ class _BirthPickerState extends State<BirthPicker> {
     final focusNode = focusNodes[fieldType]!;
     final label = labels[fieldType]!;
     final maxLength = (fieldType == 'year') ? 4 : 2;
-    final defaultTextStyle = widget.textStyle ?? TextStyle(fontSize: 16);
+    final defaultTextStyle = widget.textStyle ?? const TextStyle(fontSize: 16);
+    final effectiveHintStyle = widget.hintStyle ?? defaultTextStyle;
     final text = fieldTexts[fieldType]!;
     final order = fieldOrder.indexOf(fieldType);
 
@@ -304,7 +347,7 @@ class _BirthPickerState extends State<BirthPicker> {
                   ),
                   child: Text(
                     text.isEmpty ? label : text.padLeft(maxLength, '0'),
-                    style: defaultTextStyle,
+                    style: text.isEmpty ? effectiveHintStyle : defaultTextStyle,
                   ),
                 ),
                 Text(dateSeparator[order], style: defaultTextStyle),
